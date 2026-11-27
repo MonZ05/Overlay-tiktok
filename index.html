@@ -42,7 +42,7 @@ html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden
 .x{position:absolute;top:-4px;right:12px;min-width:50px;padding:2px 10px;text-align:center;border-radius:999px;font-family:'Montserrat',sans-serif;font-weight:800;font-size:30px;line-height:1.25;color:#fff;background:linear-gradient(180deg,#ff5c5c,#c40000);border:3px solid #fff;box-shadow:0 0 14px rgba(255,60,60,.9),0 3px 6px rgba(0,0,0,.7);-webkit-text-stroke:1px #600;paint-order:stroke fill;transform:none;text-shadow:none}
 </style></head><body><div id="root"><div class="zona" id="top"></div><div class="zona" id="bot"></div></div>
 <script>
-const BASE='http://127.0.0.1:3000';const U=u=>(u&&u[0]==='/'?BASE+u:u);
+const BASE='http://127.0.0.1:3000';const U=u=>(u&&u[0]==='/'?(window.BASE_OK||BASE)+u:u);
 let D=null,iT=0,iB=0,timer=null;
 const NOMBRES={permanentes:'Frutas Permanentes',skinsfisicas:'Skins y Físicas',gamepasses:'Game Passes',robux:'Robux'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -110,7 +110,8 @@ function ciclo(){
   document.querySelectorAll('.zona').forEach(z=>{z.querySelectorAll('.titulo').forEach(e=>e.classList.add('sale'));z.querySelectorAll('.it').forEach((e,i)=>{e.style.animationDelay=(i*50)+'ms';e.classList.add('sale')})});
   Promise.all([espera(1100),lista()]).then(nuevo);
 }
-async function carga(){try{const r=await fetch(BASE+'/overlay/api/datos',{cache:'no-store'});D=await r.json();precarga()}catch(e){}}
+function diag(t){if(!BASE)return;let d=document.getElementById('diag');if(!d){d=document.createElement('div');d.id='diag';d.style.cssText='position:fixed;left:20px;right:20px;top:20px;padding:18px;background:#000c;color:#ffd24a;font:600 22px/1.4 Arial;border:2px solid #ffd24a;border-radius:12px;z-index:99999';document.body.appendChild(d)}d.style.display=t?'block':'none';d.textContent=t}
+async function carga(){const bases=BASE?[BASE,BASE.replace('127.0.0.1','localhost')]:[''];let err='';for(const b of bases){try{const r=await fetch(b+'/overlay/api/datos',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);D=await r.json();window.BASE_OK=b;diag('');precarga();return}catch(e){err=String(e&&e.message||e)}}diag('MonZ overlay: no puedo conectar con el bot ('+BASE+'). Revisa que el bot este encendido y que el navegador permita Red local para este sitio. Error: '+err)}
 async function inicio(){await carga();await Promise.race([precarga(),espera(5000)]);ciclo();const seg=()=>((D&&D.cfg.segundos)||10)*1000;
   (function tick(){timer=setTimeout(async()=>{await carga();ciclo();tick()},seg())})();}
 inicio();
